@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>عتبة الصمت | رحلة إلى السكينة</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #050203;
+      color: #f0e6e6;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    #viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      perspective: 1000px;
+      background: #000;
+    }
+
+    #scene-bg {
+      position: absolute;
+      inset: -5%;
+      width: 110%;
+      height: 110%;
+      background-size: cover;
+      background-position: center;
+      transition: background-image 1.2s ease, transform 0.25s ease-out, filter 1.5s ease;
+      filter: contrast(1.1) brightness(0.75);
+      animation: breathing 7s ease-in-out infinite;
+    }
+
+    @keyframes breathing {
+      0%, 100% { transform: scale(1.02) translateY(0px); }
+      50% { transform: scale(1.06) translateY(-6px); }
+    }
+
+    #lighting-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      transition: background 1.5s ease;
+      z-index: 2;
+    }
+
+    #film-grain {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+      opacity: 0.08;
+      background-image: repeating-radial-gradient(circle at 0 0, #fff 0, #000 2px, transparent 4px);
+      background-size: 120px 120px;
+      animation: grainMove 0.4s steps(2) infinite;
+    }
+
+    @keyframes grainMove {
+      0% { transform: translate(0, 0); }
+      50% { transform: translate(-2%, 2%); }
+      100% { transform: translate(1%, -1%); }
+    }
+
+    #start-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, rgba(40, 5, 10, 0.92), #050203 85%);
+      text-align: center;
+      padding: 24px;
+      transition: opacity 1s ease, visibility 1s ease;
+    }
+
+    #start-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    #start-screen h1 {
+      font-size: clamp(2rem, 6vw, 3.6rem);
+      letter-spacing: 2px;
+      color: #ffccd0;
+      text-shadow: 0 0 25px rgba(220, 30, 50, 0.7);
+      margin-bottom: 12px;
+    }
+
+    #start-screen p {
+      font-size: clamp(0.95rem, 2.8vw, 1.2rem);
+      color: #cbbaba;
+      max-width: 520px;
+      line-height: 1.8;
+      margin-bottom: 32px;
+    }
+
+    .btn-primary {
+      background: rgba(160, 20, 35, 0.35);
+      border: 1px solid rgba(255, 100, 110, 0.6);
+      color: #fff;
+      padding: 14px 40px;
+      font-size: 1.1rem;
+      border-radius: 999px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: all 0.3s ease;
+      box-shadow: 0 0 20px rgba(200, 20, 40, 0.3);
+    }
+
+    .btn-primary:hover, .btn-primary:active {
+      background: rgba(200, 30, 45, 0.7);
+      transform: scale(1.04);
+      box-shadow: 0 0 30px rgba(255, 50, 70, 0.5);
+    }
+
+    #hud {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px;
+      pointer-events: none;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      pointer-events: auto;
+    }
+
+    .stage-badge {
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      color: #e8dada;
+      backdrop-filter: blur(6px);
+    }
+
+    .sound-btn {
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.12);
+      margin-top: 10px;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 16.6%;
+      background: linear-gradient(90deg, #a81c2b, #ff8f9a);
+      transition: width 0.8s ease;
+    }
+
+    .story-panel {
+      max-width: 720px;
+      width: 100%;
+      margin: 0 auto;
+      background: rgba(8, 4, 6, 0.68);
+      border: 1px solid rgba(255, 210, 215, 0.18);
+      border-radius: 16px;
+      padding: 20px 24px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7);
+      pointer-events: auto;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .story-title {
+      font-size: 1.1rem;
+      color: #ffb3ba;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .story-text {
+      font-size: clamp(0.95rem, 2.5vw, 1.1rem);
+      line-height: 1.85;
+      color: #f3ecec;
+      min-height: 85px;
+      white-space: pre-line;
+    }
+
+    .controls-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 16px;
+      gap: 10px;
+    }
+
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.25s ease;
+    }
+
+    .nav-btn:hover:not(:disabled), .nav-btn:active:not(:disabled) {
+      background: rgba(200, 40, 55, 0.45);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .hint-text {
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.55);
+      text-align: center;
+    }
+
+    #end-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, rgba(35, 25, 20, 0.92), #0a0807 85%);
+      text-align: center;
+      padding: 24px;
+    }
+
+    #end-screen.active {
+      display: flex;
+    }
+
+    #end-screen h2 {
+      font-size: 2rem;
+      color: #ffe2cc;
+      margin-bottom: 14px;
+    }
+
+    #end-screen p {
+      max-width: 540px;
+      color: #e0d3c8;
+      line-height: 1.9;
+      margin-bottom: 26px;
+    }
+  </style>
+</head>
+<body>
+  <div id="viewport">
+    <div id="scene-bg"></div>
+    <div id="lighting-overlay"></div>
+    <div id="film-grain"></div>
+
+    <!-- شاشة البداية -->
+    <div id="start-screen">
+      <h1>عتبة الصمت</h1>
+      <p>
+        تجربة رعب نفسي وتأمل مستوحاة من المذكرات.<br />
+        ست مراحل تبدأ بالقلق والثقل، وتنتهي بلحظة هدوء وفنجان قهوة دافئ.
+      </p>
+      <button class="btn-primary" id="start-btn">ابدأ الرحلة</button>
+    </div>
+
+    <!-- واجهة اللعب -->
+    <div id="hud">
+      <div>
+        <div class="top-bar">
+          <div class="stage-badge" id="stage-label">المرحلة 1 من 6</div>
+          <button class="sound-btn" id="sound-toggle">🔊 الصوت: شغال</button>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="story-panel">
+        <div class="story-title" id="story-title"></div>
+        <div class="story-text" id="story-text"></div>
+        <div class="controls-bar">
+          <button class="nav-btn" id="prev-btn">السابق</button>
+          <div class="hint-text">حرّك إصبعك أو الفأرة لاستكشاف المكان</div>
+          <button class="nav-btn" id="next-btn">التالي</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- شاشة النهاية -->
+    <div id="end-screen">
+      <h2>غرفة السكينة</h2>
+      <p>
+        "إذا نمت كويس أقدر أركز بنفسي، وإذا أخذت نفس أقدر أهدأ."<br />
+        كل شيء مزعج يمرّ ويختفي. وغداً يوم جديد… ربما مع كوب سحلب أو شوكولاتة ساخنة.
+      </p>
+      <button class="btn-primary" id="restart-btn">إعادة الرحلة</button>
+    </div>
+  </div>
+
+  <script>
+    // المراحل الست — بدون صور حالياً، أضف اسم صورتك لاحقاً داخل image: ""
+    const stages = [
+      {
+        title: "المرحلة 1: عتبة الصمت",
+        text: "اليوم مرة متضايقة… كل شيء صعب علي.\nأشعر بظلم وقلق يملأ المكان، وأبغى كل شيء مزعج يختفي للأبد.\nأبغى أحس براحة نفسية مافي مثلها… قلبي يهدأ وأنا أنتظر هذا اليوم.",
+        image: "",
+        fallback: "radial-gradient(circle at 50% 40%, #6b0f1a 0%, #1c0407 70%, #050102 100%)",
+        tint: "radial-gradient(circle at center, rgba(180, 20, 35, 0.12), rgba(0, 0, 0, 0.85))",
+        freq: 65
+      },
+      {
+        title: "المرحلة 2: ممر الخروج اللانهائي",
+        text: "الأبواب كثيرة واللافتات تتكرر: EXIT.\nالناس حولي أحياناً ينتقدون ويحبطون… وهذا يضايقني ويجعلني دفاعية.\nلكني أدركت شيئاً واحداً: إذا بدأت بالشيء، راح أسويه.",
+        image: "",
+        fallback: "linear-gradient(180deg, #1b0306 0%, #5c0a14 50%, #120204 100%)",
+        tint: "radial-gradient(circle at center, rgba(220, 30, 40, 0.18), rgba(5, 0, 2, 0.88))",
+        freq: 78
+      },
+      {
+        title: "المرحلة 3: الدرج الثقيل",
+        text: "خطوات ثقيلة… وآثار أيام متعبة على الجدران.\nأحياناً أتشوش من المشاكل حولي وأفقد تركيزي.\nلكنني قررت أحل أموري بشويش، اللي أقدر عليه، بدون توقعات قاسية على نفسي.",
+        image: "",
+        fallback: "linear-gradient(160deg, #0d3b2e 0%, #4d0e16 55%, #120406 100%)",
+        tint: "radial-gradient(circle at 50% 20%, rgba(20, 180, 110, 0.18), rgba(0, 0, 0, 0.85))",
+        freq: 85
+      },
+      {
+        title: "المرحلة 4: عين الباب والمراقبة",
+        text: "الليلة أول ليلة لي… قرأت أن الأفضل أكتب وأعبر في وقت الهدوء قبل النوم.\nأشعر أني أحتاج أغير بيئتي أو محيطي حتى تتغير الأمور.\nوأخذت نفساً عميقاً… أراقب الخوف من وراء الباب حتى يهدأ.",
+        image: "",
+        fallback: "radial-gradient(circle at center, #1e5938 0%, #091c12 60%, #020503 100%)",
+        tint: "radial-gradient(circle at center, rgba(40, 200, 120, 0.14), rgba(0, 0, 0, 0.92))",
+        freq: 92
+      },
+      {
+        title: "المرحلة 5: الممر الأحمر والاختيار",
+        text: "أرضية شطرنج وستائر حمراء داكنة.\nاشتقت له… لكن يارب يوم من الأيام حياتي ما تدور حول أحد.\nأقسم يومي لجلسات هادئة (بومودورو) حتى أنجز بدون ضغط.",
+        image: "",
+        fallback: "linear-gradient(180deg, #3a0b10 0%, #1a0709 60%, #080404 100%)",
+        tint: "radial-gradient(circle at center, rgba(160, 40, 30, 0.15), rgba(0, 0, 0, 0.82))",
+        freq: 105
+      },
+      {
+        title: "المرحلة 6: غرفة الثقل… ثم السكينة",
+        text: "جربت أطحن القهوة وأخلطها بنفسي… تجربة حلوة بدون ما أحد ينتقد.\nالحمد لله العطش راح، وكل شيء صار أهدأ.\nوبكره؟ أبغى أجرب بودرة سحلب أو شوكولاتة ساخنة دافئة.",
+        image: "",
+        fallback: "radial-gradient(circle at 50% 60%, #4d3525 0%, #1c130d 65%, #080504 100%)",
+        tint: "radial-gradient(circle at center, rgba(255, 195, 130, 0.15), rgba(10, 6, 4, 0.72))",
+        freq: 130
+      }
+    ];
+
+    let currentStage = 0;
+    let audioCtx = null;
+    let droneOsc = null;
+    let gainNode = null;
+    let soundEnabled = true;
+    let typeTimer = null;
+
+    const sceneBg = document.getElementById("scene-bg");
+    const lightingOverlay = document.getElementById("lighting-overlay");
+    const stageLabel = document.getElementById("stage-label");
+    const progressFill = document.getElementById("progress-fill");
+    const storyTitle = document.getElementById("story-title");
+    const storyText = document.getElementById("story-text");
+    const prevBtn = document.getElementById("prev-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const startScreen = document.getElementById("start-screen");
+    const endScreen = document.getElementById("end-screen");
+    const soundToggle = document.getElementById("sound-toggle");
+
+    function initAudio() {
+      if (audioCtx) return;
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContext();
+      droneOsc = audioCtx.createOscillator();
+      gainNode = audioCtx.createGain();
+      droneOsc.type = "sine";
+      droneOsc.frequency.value = stages[0].freq;
+      gainNode.gain.value = soundEnabled ? 0.045 : 0;
+      droneOsc.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+      droneOsc.start();
+    }
+
+    function updateAudioFreq(freq) {
+      if (!audioCtx || !droneOsc) return;
+      droneOsc.frequency.exponentialRampToValueAtTime(freq, audioCtx.currentTime + 1.5);
+    }
+
+    function typeWriter(text) {
+      clearInterval(typeTimer);
+      storyText.textContent = "";
+      let i = 0;
+      typeTimer = setInterval(() => {
+        if (i < text.length) {
+          storyText.textContent += text.charAt(i);
+          i++;
+        } else {
+          clearInterval(typeTimer);
+        }
+      }, 28);
+    }
+
+    function renderStage(index) {
+      const stage = stages[index];
+      stageLabel.textContent = `المرحلة ${index + 1} من ${stages.length}`;
+      progressFill.style.width = `${((index + 1) / stages.length) * 100}%`;
+      storyTitle.textContent = stage.title;
+      lightingOverlay.style.background = stage.tint;
+
+      if (stage.image) {
+        sceneBg.style.backgroundImage = `url('${stage.image}')`;
+      } else {
+        sceneBg.style.backgroundImage = stage.fallback;
+      }
+
+      updateAudioFreq(stage.freq);
+      typeWriter(stage.text);
+
+      prevBtn.disabled = index === 0;
+      nextBtn.textContent = index === stages.length - 1 ? "إنهاء" : "التالي";
+    }
+
+    function handleParallax(xRatio, yRatio) {
+      const moveX = (xRatio - 0.5) * -26;
+      const moveY = (yRatio - 0.5) * -18;
+      sceneBg.style.transform = `scale(1.06) translate(${moveX}px, ${moveY}px)`;
+    }
+
+    document.addEventListener("mousemove", (e) => {
+      handleParallax(e.clientX / window.innerWidth, e.clientY / window.innerHeight);
+    });
+
+    document.addEventListener("touchmove", (e) => {
+      if (e.touches.length > 0) {
+        const t = e.touches[0];
+        handleParallax(t.clientX / window.innerWidth, t.clientY / window.innerHeight);
+      }
+    }, { passive: true });
+
+    document.getElementById("start-btn").addEventListener("click", () => {
+      initAudio();
+      startScreen.classList.add("hidden");
+      renderStage(currentStage);
+    });
+
+    prevBtn.addEventListener("click", () => {
+      if (currentStage > 0) {
+        currentStage--;
+        renderStage(currentStage);
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (currentStage < stages.length - 1) {
+        currentStage++;
+        renderStage(currentStage);
+      } else {
+        endScreen.classList.add("active");
+      }
+    });
+
+    document.getElementById("restart-btn").addEventListener("click", () => {
+      currentStage = 0;
+      endScreen.classList.remove("active");
+      renderStage(currentStage);
+    });
+
+    soundToggle.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundToggle.textContent = soundEnabled ? "🔊 الصوت: شغال" : "🔇 الصوت: مكتوم";
+      if (gainNode && audioCtx) {
+        gainNode.gain.setTargetAtTime(soundEnabled ? 0.045 : 0, audioCtx.currentTime, 0.2);
+      }
+    });
+  </script>
+</body>
+</html>
