@@ -178,7 +178,7 @@
 
     .progress-fill {
       height: 100%;
-      width: 16.6%;
+      width: 10%;
       background: linear-gradient(90deg, #a81c2b, #ff8f9a);
       transition: width 0.8s ease;
     }
@@ -288,7 +288,7 @@
       <h1>عتبة الصمت</h1>
       <p>
         تجربة رعب نفسي وتأمل مستوحاة من المذكرات.<br />
-        ست مراحل تبدأ بالقلق والثقل، وتنتهي بلحظة هدوء وفنجان قهوة دافئ.
+        عشر مراحل تبدأ بالقلق والثقل، وتنتهي بلحظة هدوء وفنجان قهوة دافئ.
       </p>
       <button class="btn-primary" id="start-btn">ابدأ الرحلة</button>
     </div>
@@ -297,7 +297,7 @@
     <div id="hud">
       <div>
         <div class="top-bar">
-          <div class="stage-badge" id="stage-label">المرحلة 1 من 6</div>
+          <div class="stage-badge" id="stage-label">المرحلة 1 من 10</div>
           <button class="sound-btn" id="sound-toggle">🔊 الصوت: شغال</button>
         </div>
         <div class="progress-track">
@@ -328,12 +328,12 @@
   </div>
 
   <script>
-    // المراحل الست — بدون صور حالياً، أضف اسم صورتك لاحقاً داخل image: ""
+    // المراحل العشر مربوطة بأسماء الصور كما ظهرت في GitHub بالترتيب
     const stages = [
       {
         title: "المرحلة 1: عتبة الصمت",
         text: "اليوم مرة متضايقة… كل شيء صعب علي.\nأشعر بظلم وقلق يملأ المكان، وأبغى كل شيء مزعج يختفي للأبد.\nأبغى أحس براحة نفسية مافي مثلها… قلبي يهدأ وأنا أنتظر هذا اليوم.",
-        image: "",
+        image: "1798401029786.jpg",
         fallback: "radial-gradient(circle at 50% 40%, #6b0f1a 0%, #1c0407 70%, #050102 100%)",
         tint: "radial-gradient(circle at center, rgba(180, 20, 35, 0.12), rgba(0, 0, 0, 0.85))",
         freq: 65
@@ -341,7 +341,7 @@
       {
         title: "المرحلة 2: ممر الخروج اللانهائي",
         text: "الأبواب كثيرة واللافتات تتكرر: EXIT.\nالناس حولي أحياناً ينتقدون ويحبطون… وهذا يضايقني ويجعلني دفاعية.\nلكني أدركت شيئاً واحداً: إذا بدأت بالشيء، راح أسويه.",
-        image: "",
+        image: "ce77fce4f7e6dbcde289ab94cfc4160a.jpg",
         fallback: "linear-gradient(180deg, #1b0306 0%, #5c0a14 50%, #120204 100%)",
         tint: "radial-gradient(circle at center, rgba(220, 30, 40, 0.18), rgba(5, 0, 2, 0.88))",
         freq: 78
@@ -349,7 +349,7 @@
       {
         title: "المرحلة 3: الدرج الثقيل",
         text: "خطوات ثقيلة… وآثار أيام متعبة على الجدران.\nأحياناً أتشوش من المشاكل حولي وأفقد تركيزي.\nلكنني قررت أحل أموري بشويش، اللي أقدر عليه، بدون توقعات قاسية على نفسي.",
-        image: "",
+        image: "1ab502cc202d551646290ea1f0212730.jpg",
         fallback: "linear-gradient(160deg, #0d3b2e 0%, #4d0e16 55%, #120406 100%)",
         tint: "radial-gradient(circle at 50% 20%, rgba(20, 180, 110, 0.18), rgba(0, 0, 0, 0.85))",
         freq: 85
@@ -357,7 +357,7 @@
       {
         title: "المرحلة 4: عين الباب والمراقبة",
         text: "الليلة أول ليلة لي… قرأت أن الأفضل أكتب وأعبر في وقت الهدوء قبل النوم.\nأشعر أني أحتاج أغير بيئتي أو محيطي حتى تتغير الأمور.\nوأخذت نفساً عميقاً… أراقب الخوف من وراء الباب حتى يهدأ.",
-        image: "",
+        image: "0a87aa5b11623179566d24f0140b3797.jpg",
         fallback: "radial-gradient(circle at center, #1e5938 0%, #091c12 60%, #020503 100%)",
         tint: "radial-gradient(circle at center, rgba(40, 200, 120, 0.14), rgba(0, 0, 0, 0.92))",
         freq: 92
@@ -365,7 +365,7 @@
       {
         title: "المرحلة 5: الممر الأحمر والاختيار",
         text: "أرضية شطرنج وستائر حمراء داكنة.\nاشتقت له… لكن يارب يوم من الأيام حياتي ما تدور حول أحد.\nأقسم يومي لجلسات هادئة (بومودورو) حتى أنجز بدون ضغط.",
-        image: "",
+        image: "34b4cdee11411bbf3b8d14e8cdb6c015.jpg",
         fallback: "linear-gradient(180deg, #3a0b10 0%, #1a0709 60%, #080404 100%)",
         tint: "radial-gradient(circle at center, rgba(160, 40, 30, 0.15), rgba(0, 0, 0, 0.82))",
         freq: 105
@@ -373,10 +373,42 @@
       {
         title: "المرحلة 6: غرفة الثقل… ثم السكينة",
         text: "جربت أطحن القهوة وأخلطها بنفسي… تجربة حلوة بدون ما أحد ينتقد.\nالحمد لله العطش راح، وكل شيء صار أهدأ.\nوبكره؟ أبغى أجرب بودرة سحلب أو شوكولاتة ساخنة دافئة.",
-        image: "",
+        image: "ee970858708ad46c87e94785cdb5d835.jpg",
         fallback: "radial-gradient(circle at 50% 60%, #4d3525 0%, #1c130d 65%, #080504 100%)",
         tint: "radial-gradient(circle at center, rgba(255, 195, 130, 0.15), rgba(10, 6, 4, 0.72))",
-        freq: 130
+        freq: 115
+      },
+      {
+        title: "المرحلة 7",
+        text: "تتنفس ببطء… الخطوة القادمة أقرب إلى الهدوء.",
+        image: "5ac3418c580be54a0ca1dce40f21e970.jpg",
+        fallback: "radial-gradient(circle at 50% 50%, #3a2620 0%, #140d0b 70%, #060403 100%)",
+        tint: "radial-gradient(circle at center, rgba(220, 170, 130, 0.12), rgba(0, 0, 0, 0.78))",
+        freq: 120
+      },
+      {
+        title: "المرحلة 8",
+        text: "الأفكار تهدأ شيئاً فشيئاً، والمكان يصبح أوسع.",
+        image: "8d92295d1380f983a813580ccf7cd597.jpg",
+        fallback: "radial-gradient(circle at 50% 50%, #2d2520 0%, #120f0d 70%, #060504 100%)",
+        tint: "radial-gradient(circle at center, rgba(200, 180, 150, 0.12), rgba(0, 0, 0, 0.75))",
+        freq: 125
+      },
+      {
+        title: "المرحلة 9",
+        text: "كل تجربة صعبة مرّت… وما زلت هنا أقوى وأهدأ.",
+        image: "c7287202277a29e05010266811d268cb.jpg",
+        fallback: "radial-gradient(circle at 50% 50%, #3d2e24 0%, #17120e 70%, #070504 100%)",
+        tint: "radial-gradient(circle at center, rgba(240, 195, 140, 0.14), rgba(8, 6, 4, 0.72))",
+        freq: 128
+      },
+      {
+        title: "المرحلة 10: نهاية الرحلة",
+        text: "الآن، السكينة أقرب من أي وقت مضى.",
+        image: "6569837013f87949a47e9f703295d7c6.jpg",
+        fallback: "radial-gradient(circle at 50% 60%, #4d3525 0%, #1c130d 65%, #080504 100%)",
+        tint: "radial-gradient(circle at center, rgba(255, 200, 140, 0.16), rgba(10, 6, 4, 0.68))",
+        freq: 132
       }
     ];
 
