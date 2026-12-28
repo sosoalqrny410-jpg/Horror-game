@@ -20,6 +20,7 @@
       background-color: #050203;
       color: #f0e6e6;
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      touch-action: none;
     }
 
     #viewport {
@@ -33,19 +34,24 @@
 
     #scene-bg {
       position: absolute;
-      inset: -5%;
-      width: 110%;
-      height: 110%;
+      inset: -12%;
+      width: 124%;
+      height: 124%;
       background-size: cover;
       background-position: center;
-      transition: background-image 1.2s ease, transform 0.25s ease-out, filter 1.5s ease;
+      transition: background-image 1.2s ease, transform 0.15s ease-out, filter 1.5s ease;
       filter: contrast(1.1) brightness(0.75);
-      animation: breathing 7s ease-in-out infinite;
+      will-change: transform;
     }
 
-    @keyframes breathing {
-      0%, 100% { transform: scale(1.02) translateY(0px); }
-      50% { transform: scale(1.06) translateY(-6px); }
+    /* كشاف تفاعلي يتبع الإصبع أو الحركة */
+    #flashlight {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+      background: radial-gradient(circle 220px at 50% 50%, transparent 0%, rgba(0, 0, 0, 0.55) 100%);
+      transition: background 0.08s ease-out;
     }
 
     #lighting-overlay {
@@ -183,6 +189,48 @@
       transition: width 0.8s ease;
     }
 
+    .bottom-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      pointer-events: none;
+    }
+
+    /* أزرار التحكم للآيباد */
+    #dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 52px);
+      grid-template-rows: repeat(2, 52px);
+      gap: 8px;
+      pointer-events: auto;
+      opacity: 0.88;
+    }
+
+    .pad-btn {
+      background: rgba(20, 10, 12, 0.65);
+      border: 1px solid rgba(255, 180, 190, 0.35);
+      color: #fff;
+      font-size: 1.3rem;
+      border-radius: 14px;
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .pad-btn:active {
+      background: rgba(200, 40, 55, 0.7);
+      transform: scale(0.94);
+    }
+
+    #pad-up { grid-column: 2; grid-row: 1; }
+    #pad-left { grid-column: 1; grid-row: 2; }
+    #pad-down { grid-column: 2; grid-row: 2; }
+    #pad-right { grid-column: 3; grid-row: 2; }
+
     .story-panel {
       max-width: 720px;
       width: 100%;
@@ -282,6 +330,7 @@
     <div id="scene-bg"></div>
     <div id="lighting-overlay"></div>
     <div id="film-grain"></div>
+    <div id="flashlight"></div>
 
     <!-- شاشة البداية -->
     <div id="start-screen">
@@ -305,13 +354,23 @@
         </div>
       </div>
 
-      <div class="story-panel">
-        <div class="story-title" id="story-title"></div>
-        <div class="story-text" id="story-text"></div>
-        <div class="controls-bar">
-          <button class="nav-btn" id="prev-btn">السابق</button>
-          <div class="hint-text">حرّك إصبعك أو الفأرة لاستكشاف المكان</div>
-          <button class="nav-btn" id="next-btn">التالي</button>
+      <div class="bottom-area">
+        <!-- أزرار الحركة للآيباد -->
+        <div id="dpad" aria-label="أزرار التحكم بالحركة">
+          <button class="pad-btn" id="pad-up" title="للأمام">▲</button>
+          <button class="pad-btn" id="pad-left" title="يسار">◀</button>
+          <button class="pad-btn" id="pad-down" title="للخلف">▼</button>
+          <button class="pad-btn" id="pad-right" title="يمين">▶</button>
+        </div>
+
+        <div class="story-panel">
+          <div class="story-title" id="story-title"></div>
+          <div class="story-text" id="story-text"></div>
+          <div class="controls-bar">
+            <button class="nav-btn" id="prev-btn">السابق</button>
+            <div class="hint-text">استخدم الأسهم أو اسحب بإصبعك للتحرك واستكشاف المكان</div>
+            <button class="nav-btn" id="next-btn">التالي</button>
+          </div>
         </div>
       </div>
     </div>
@@ -419,7 +478,14 @@
     let soundEnabled = true;
     let typeTimer = null;
 
+    // إحداثيات الحركة والكاميرا
+    let camX = 0;
+    let camY = 0;
+    let camZoom = 1.08;
+    let touchStartX = 0;
+
     const sceneBg = document.getElementById("scene-bg");
+    const flashlight = document.getElementById("flashlight");
     const lightingOverlay = document.getElementById("lighting-overlay");
     const stageLabel = document.getElementById("stage-label");
     const progressFill = document.getElementById("progress-fill");
@@ -464,6 +530,17 @@
       }, 28);
     }
 
+    function applyCamera() {
+      camX = Math.max(-55, Math.min(55, camX));
+      camY = Math.max(-38, Math.min(38, camY));
+      camZoom = Math.max(1.02, Math.min(1.28, camZoom));
+      sceneBg.style.transform = `scale(${camZoom}) translate(${camX}px, ${camY}px)`;
+    }
+
+    function updateFlashlight(xPx, yPx) {
+      flashlight.style.background = `radial-gradient(circle 220px at ${xPx}px ${yPx}px, transparent 0%, rgba(0, 0, 0, 0.58) 100%)`;
+    }
+
     function renderStage(index) {
       const stage = stages[index];
       stageLabel.textContent = `المرحلة ${index + 1} من ${stages.length}`;
@@ -477,6 +554,11 @@
         sceneBg.style.backgroundImage = stage.fallback;
       }
 
+      camX = 0;
+      camY = 0;
+      camZoom = 1.08;
+      applyCamera();
+
       updateAudioFreq(stage.freq);
       typeWriter(stage.text);
 
@@ -485,21 +567,61 @@
     }
 
     function handleParallax(xRatio, yRatio) {
-      const moveX = (xRatio - 0.5) * -26;
-      const moveY = (yRatio - 0.5) * -18;
-      sceneBg.style.transform = `scale(1.06) translate(${moveX}px, ${moveY}px)`;
+      camX = (xRatio - 0.5) * -60;
+      camY = (yRatio - 0.5) * -40;
+      applyCamera();
     }
 
+    // حركة الماوس
     document.addEventListener("mousemove", (e) => {
       handleParallax(e.clientX / window.innerWidth, e.clientY / window.innerHeight);
+      updateFlashlight(e.clientX, e.clientY);
     });
+
+    // حركة اللمس على الآيباد + كشاف
+    document.addEventListener("touchstart", (e) => {
+      if (e.touches.length > 0) {
+        touchStartX = e.touches[0].clientX;
+        updateFlashlight(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
 
     document.addEventListener("touchmove", (e) => {
       if (e.touches.length > 0) {
         const t = e.touches[0];
         handleParallax(t.clientX / window.innerWidth, t.clientY / window.innerHeight);
+        updateFlashlight(t.clientX, t.clientY);
       }
     }, { passive: true });
+
+    // السحب يمين/يسار للتنقل بين المراحل
+    document.addEventListener("touchend", (e) => {
+      if (startScreen.classList.contains("hidden") && !endScreen.classList.contains("active")) {
+        const diff = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(diff) > 90) {
+          if (diff < 0 && currentStage < stages.length - 1) {
+            currentStage++;
+            renderStage(currentStage);
+          } else if (diff > 0 && currentStage > 0) {
+            currentStage--;
+            renderStage(currentStage);
+          }
+        }
+      }
+    }, { passive: true });
+
+    // أزرار التحكم بالحركة (D-Pad) للآيباد
+    function moveStep(dx, dy, dz) {
+      camX += dx;
+      camY += dy;
+      camZoom += dz;
+      applyCamera();
+    }
+
+    document.getElementById("pad-up").addEventListener("click", () => moveStep(0, 12, 0.04));
+    document.getElementById("pad-down").addEventListener("click", () => moveStep(0, -12, -0.04));
+    document.getElementById("pad-left").addEventListener("click", () => moveStep(20, 0, 0));
+    document.getElementById("pad-right").addEventListener("click", () => moveStep(-20, 0, 0));
 
     document.getElementById("start-btn").addEventListener("click", () => {
       initAudio();
@@ -507,35 +629,4 @@
       renderStage(currentStage);
     });
 
-    prevBtn.addEventListener("click", () => {
-      if (currentStage > 0) {
-        currentStage--;
-        renderStage(currentStage);
-      }
-    });
-
-    nextBtn.addEventListener("click", () => {
-      if (currentStage < stages.length - 1) {
-        currentStage++;
-        renderStage(currentStage);
-      } else {
-        endScreen.classList.add("active");
-      }
-    });
-
-    document.getElementById("restart-btn").addEventListener("click", () => {
-      currentStage = 0;
-      endScreen.classList.remove("active");
-      renderStage(currentStage);
-    });
-
-    soundToggle.addEventListener("click", () => {
-      soundEnabled = !soundEnabled;
-      soundToggle.textContent = soundEnabled ? "🔊 الصوت: شغال" : "🔇 الصوت: مكتوم";
-      if (gainNode && audioCtx) {
-        gainNode.gain.setTargetAtTime(soundEnabled ? 0.045 : 0, audioCtx.currentTime, 0.2);
-      }
-    });
-  </script>
-</body>
-</html>
+    prevBtn.addEv
