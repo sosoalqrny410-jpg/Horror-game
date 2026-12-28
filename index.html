@@ -5,324 +5,40 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>عتبة الصمت | رحلة إلى السكينة</title>
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body, html {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background-color: #050203;
-      color: #f0e6e6;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      touch-action: none;
-    }
-
-    #viewport {
-      position: relative;
-      width: 100vw;
-      height: 100vh;
-      overflow: hidden;
-      perspective: 1000px;
-      background: #000;
-    }
-
-    #scene-bg {
-      position: absolute;
-      inset: -12%;
-      width: 124%;
-      height: 124%;
-      background-size: cover;
-      background-position: center;
-      transition: background-image 1.2s ease, transform 0.15s ease-out, filter 1.5s ease;
-      filter: contrast(1.1) brightness(0.75);
-      will-change: transform;
-    }
-
-    /* كشاف تفاعلي يتبع الإصبع أو الحركة */
-    #flashlight {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 4;
-      background: radial-gradient(circle 220px at 50% 50%, transparent 0%, rgba(0, 0, 0, 0.55) 100%);
-      transition: background 0.08s ease-out;
-    }
-
-    #lighting-overlay {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      transition: background 1.5s ease;
-      z-index: 2;
-    }
-
-    #film-grain {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 3;
-      opacity: 0.08;
-      background-image: repeating-radial-gradient(circle at 0 0, #fff 0, #000 2px, transparent 4px);
-      background-size: 120px 120px;
-      animation: grainMove 0.4s steps(2) infinite;
-    }
-
-    @keyframes grainMove {
-      0% { transform: translate(0, 0); }
-      50% { transform: translate(-2%, 2%); }
-      100% { transform: translate(1%, -1%); }
-    }
-
-    #start-screen {
-      position: absolute;
-      inset: 0;
-      z-index: 20;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: radial-gradient(circle at center, rgba(40, 5, 10, 0.92), #050203 85%);
-      text-align: center;
-      padding: 24px;
-      transition: opacity 1s ease, visibility 1s ease;
-    }
-
-    #start-screen.hidden {
-      opacity: 0;
-      visibility: hidden;
-    }
-
-    #start-screen h1 {
-      font-size: clamp(2rem, 6vw, 3.6rem);
-      letter-spacing: 2px;
-      color: #ffccd0;
-      text-shadow: 0 0 25px rgba(220, 30, 50, 0.7);
-      margin-bottom: 12px;
-    }
-
-    #start-screen p {
-      font-size: clamp(0.95rem, 2.8vw, 1.2rem);
-      color: #cbbaba;
-      max-width: 520px;
-      line-height: 1.8;
-      margin-bottom: 32px;
-    }
-
-    .btn-primary {
-      background: rgba(160, 20, 35, 0.35);
-      border: 1px solid rgba(255, 100, 110, 0.6);
-      color: #fff;
-      padding: 14px 40px;
-      font-size: 1.1rem;
-      border-radius: 999px;
-      cursor: pointer;
-      backdrop-filter: blur(8px);
-      transition: all 0.3s ease;
-      box-shadow: 0 0 20px rgba(200, 20, 40, 0.3);
-    }
-
-    .btn-primary:hover, .btn-primary:active {
-      background: rgba(200, 30, 45, 0.7);
-      transform: scale(1.04);
-      box-shadow: 0 0 30px rgba(255, 50, 70, 0.5);
-    }
-
-    #hud {
-      position: absolute;
-      inset: 0;
-      z-index: 10;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 20px;
-      pointer-events: none;
-    }
-
-    .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      pointer-events: auto;
-    }
-
-    .stage-badge {
-      background: rgba(0, 0, 0, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-size: 0.9rem;
-      color: #e8dada;
-      backdrop-filter: blur(6px);
-    }
-
-    .sound-btn {
-      background: rgba(0, 0, 0, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      color: #fff;
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      cursor: pointer;
-      backdrop-filter: blur(6px);
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 3px;
-      background: rgba(255, 255, 255, 0.12);
-      margin-top: 10px;
-      border-radius: 2px;
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 10%;
-      background: linear-gradient(90deg, #a81c2b, #ff8f9a);
-      transition: width 0.8s ease;
-    }
-
-    .bottom-area {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
-      pointer-events: none;
-    }
-
-    /* أزرار التحكم للآيباد */
-    #dpad {
-      display: grid;
-      grid-template-columns: repeat(3, 52px);
-      grid-template-rows: repeat(2, 52px);
-      gap: 8px;
-      pointer-events: auto;
-      opacity: 0.88;
-    }
-
-    .pad-btn {
-      background: rgba(20, 10, 12, 0.65);
-      border: 1px solid rgba(255, 180, 190, 0.35);
-      color: #fff;
-      font-size: 1.3rem;
-      border-radius: 14px;
-      backdrop-filter: blur(8px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      touch-action: manipulation;
-    }
-
-    .pad-btn:active {
-      background: rgba(200, 40, 55, 0.7);
-      transform: scale(0.94);
-    }
-
+    * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body, html { width: 100%; height: 100%; overflow: hidden; background-color: #050203; color: #f0e6e6; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; touch-action: none; }
+    #viewport { position: relative; width: 100vw; height: 100vh; overflow: hidden; background: #000; }
+    #scene-bg { position: absolute; inset: -14%; width: 128%; height: 128%; background-size: cover; background-position: center; transition: background-image 0.8s ease; filter: contrast(1.1) brightness(0.75); will-change: transform; transform: translate3d(0,0,0) scale(1.06); }
+    #lighting-overlay { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+    #film-grain { position: absolute; inset: 0; pointer-events: none; z-index: 3; opacity: 0.06; background-image: repeating-radial-gradient(circle at 0 0, #fff 0, #000 2px, transparent 4px); background-size: 120px 120px; }
+    #start-screen { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle at center, rgba(40, 5, 10, 0.92), #050203 85%); text-align: center; padding: 24px; transition: opacity 0.6s ease, visibility 0.6s ease; }
+    #start-screen.hidden { opacity: 0; visibility: hidden; }
+    #start-screen h1 { font-size: clamp(2rem, 6vw, 3.6rem); letter-spacing: 2px; color: #ffccd0; text-shadow: 0 0 25px rgba(220, 30, 50, 0.7); margin-bottom: 12px; }
+    #start-screen p { font-size: clamp(0.95rem, 2.8vw, 1.2rem); color: #cbbaba; max-width: 520px; line-height: 1.8; margin-bottom: 32px; }
+    .btn-primary { background: rgba(160, 20, 35, 0.35); border: 1px solid rgba(255, 100, 110, 0.6); color: #fff; padding: 14px 40px; font-size: 1.1rem; border-radius: 999px; cursor: pointer; }
+    #hud { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; justify-content: space-between; padding: 20px; pointer-events: none; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: auto; }
+    .stage-badge, .sound-btn { background: rgba(0, 0, 0, 0.65); border: 1px solid rgba(255, 255, 255, 0.2); color: #fff; padding: 8px 16px; border-radius: 999px; font-size: 0.9rem; }
+    .progress-track { width: 100%; height: 3px; background: rgba(255, 255, 255, 0.12); margin-top: 10px; border-radius: 2px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 10%; background: linear-gradient(90deg, #a81c2b, #ff8f9a); transition: width 0.5s ease; }
+    .bottom-area { display: flex; flex-direction: column; align-items: center; gap: 12px; pointer-events: none; }
+    #dpad { display: grid; grid-template-columns: repeat(3, 50px); grid-template-rows: repeat(2, 50px); gap: 6px; pointer-events: auto; }
+    .pad-btn { background: rgba(20, 10, 12, 0.78); border: 1px solid rgba(255, 180, 190, 0.4); color: #fff; font-size: 1.2rem; border-radius: 12px; cursor: pointer; }
     #pad-up { grid-column: 2; grid-row: 1; }
     #pad-left { grid-column: 1; grid-row: 2; }
     #pad-down { grid-column: 2; grid-row: 2; }
     #pad-right { grid-column: 3; grid-row: 2; }
-
-    .story-panel {
-      max-width: 720px;
-      width: 100%;
-      margin: 0 auto;
-      background: rgba(8, 4, 6, 0.68);
-      border: 1px solid rgba(255, 210, 215, 0.18);
-      border-radius: 16px;
-      padding: 20px 24px;
-      backdrop-filter: blur(10px);
-      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7);
-      pointer-events: auto;
-      transition: opacity 0.6s ease, transform 0.6s ease;
-    }
-
-    .story-title {
-      font-size: 1.1rem;
-      color: #ffb3ba;
-      margin-bottom: 10px;
-      font-weight: 600;
-    }
-
-    .story-text {
-      font-size: clamp(0.95rem, 2.5vw, 1.1rem);
-      line-height: 1.85;
-      color: #f3ecec;
-      min-height: 85px;
-      white-space: pre-line;
-    }
-
-    .controls-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 16px;
-      gap: 10px;
-    }
-
-    .nav-btn {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      color: #fff;
-      padding: 10px 20px;
-      border-radius: 10px;
-      font-size: 0.95rem;
-      cursor: pointer;
-      transition: background 0.25s ease;
-    }
-
-    .nav-btn:hover:not(:disabled), .nav-btn:active:not(:disabled) {
-      background: rgba(200, 40, 55, 0.45);
-    }
-
-    .nav-btn:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
-    }
-
-    .hint-text {
-      font-size: 0.78rem;
-      color: rgba(255, 255, 255, 0.55);
-      text-align: center;
-    }
-
-    #end-screen {
-      position: absolute;
-      inset: 0;
-      z-index: 25;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: radial-gradient(circle at center, rgba(35, 25, 20, 0.92), #0a0807 85%);
-      text-align: center;
-      padding: 24px;
-    }
-
-    #end-screen.active {
-      display: flex;
-    }
-
-    #end-screen h2 {
-      font-size: 2rem;
-      color: #ffe2cc;
-      margin-bottom: 14px;
-    }
-
-    #end-screen p {
-      max-width: 540px;
-      color: #e0d3c8;
-      line-height: 1.9;
-      margin-bottom: 26px;
-    }
+    .story-panel { max-width: 720px; width: 100%; margin: 0 auto; background: rgba(8, 4, 6, 0.82); border: 1px solid rgba(255, 210, 215, 0.18); border-radius: 16px; padding: 18px 22px; pointer-events: auto; }
+    .story-title { font-size: 1.1rem; color: #ffb3ba; margin-bottom: 8px; font-weight: 600; }
+    .story-text { font-size: clamp(0.95rem, 2.5vw, 1.1rem); line-height: 1.8; color: #f3ecec; min-height: 80px; white-space: pre-line; }
+    .controls-bar { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; gap: 10px; }
+    .nav-btn { background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); color: #fff; padding: 10px 20px; border-radius: 10px; font-size: 0.95rem; cursor: pointer; }
+    .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .hint-text { font-size: 0.78rem; color: rgba(255, 255, 255, 0.6); text-align: center; }
+    #end-screen { position: absolute; inset: 0; z-index: 25; display: none; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle at center, rgba(35, 25, 20, 0.92), #0a0807 85%); text-align: center; padding: 24px; }
+    #end-screen.active { display: flex; }
+    #end-screen h2 { font-size: 2rem; color: #ffe2cc; margin-bottom: 14px; }
+    #end-screen p { max-width: 540px; color: #e0d3c8; line-height: 1.9; margin-bottom: 26px; }
   </style>
 </head>
 <body>
@@ -330,172 +46,66 @@
     <div id="scene-bg"></div>
     <div id="lighting-overlay"></div>
     <div id="film-grain"></div>
-    <div id="flashlight"></div>
 
-    <!-- شاشة البداية -->
     <div id="start-screen">
       <h1>عتبة الصمت</h1>
-      <p>
-        تجربة رعب نفسي وتأمل مستوحاة من المذكرات.<br />
-        عشر مراحل تبدأ بالقلق والثقل، وتنتهي بلحظة هدوء وفنجان قهوة دافئ.
-      </p>
+      <p>تجربة رعب نفسي وتأمل مستوحاة من المذكرات.<br />عشر مراحل تبدأ بالقلق والثقل، وتنتهي بلحظة هدوء وفنجان قهوة دافئ.</p>
       <button class="btn-primary" id="start-btn">ابدأ الرحلة</button>
     </div>
 
-    <!-- واجهة اللعب -->
     <div id="hud">
       <div>
         <div class="top-bar">
           <div class="stage-badge" id="stage-label">المرحلة 1 من 10</div>
           <button class="sound-btn" id="sound-toggle">🔊 الصوت: شغال</button>
         </div>
-        <div class="progress-track">
-          <div class="progress-fill" id="progress-fill"></div>
-        </div>
+        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
       </div>
 
       <div class="bottom-area">
-        <!-- أزرار الحركة للآيباد -->
-        <div id="dpad" aria-label="أزرار التحكم بالحركة">
-          <button class="pad-btn" id="pad-up" title="للأمام">▲</button>
-          <button class="pad-btn" id="pad-left" title="يسار">◀</button>
-          <button class="pad-btn" id="pad-down" title="للخلف">▼</button>
-          <button class="pad-btn" id="pad-right" title="يمين">▶</button>
+        <div id="dpad">
+          <button class="pad-btn" id="pad-up">▲</button>
+          <button class="pad-btn" id="pad-left">◀</button>
+          <button class="pad-btn" id="pad-down">▼</button>
+          <button class="pad-btn" id="pad-right">▶</button>
         </div>
-
         <div class="story-panel">
           <div class="story-title" id="story-title"></div>
           <div class="story-text" id="story-text"></div>
           <div class="controls-bar">
             <button class="nav-btn" id="prev-btn">السابق</button>
-            <div class="hint-text">استخدم الأسهم أو اسحب بإصبعك للتحرك واستكشاف المكان</div>
+            <div class="hint-text">الأسهم للتحرك • السحب يمين/يسار للمراحل</div>
             <button class="nav-btn" id="next-btn">التالي</button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- شاشة النهاية -->
     <div id="end-screen">
       <h2>غرفة السكينة</h2>
-      <p>
-        "إذا نمت كويس أقدر أركز بنفسي، وإذا أخذت نفس أقدر أهدأ."<br />
-        كل شيء مزعج يمرّ ويختفي. وغداً يوم جديد… ربما مع كوب سحلب أو شوكولاتة ساخنة.
-      </p>
+      <p>"إذا نمت كويس أقدر أركز بنفسي، وإذا أخذت نفس أقدر أهدأ."<br />كل شيء مزعج يمرّ ويختفي. وغداً يوم جديد… ربما مع كوب سحلب أو شوكولاتة ساخنة.</p>
       <button class="btn-primary" id="restart-btn">إعادة الرحلة</button>
     </div>
   </div>
 
   <script>
-    // المراحل العشر مربوطة بأسماء الصور كما ظهرت في GitHub بالترتيب
     const stages = [
-      {
-        title: "المرحلة 1: عتبة الصمت",
-        text: "اليوم مرة متضايقة… كل شيء صعب علي.\nأشعر بظلم وقلق يملأ المكان، وأبغى كل شيء مزعج يختفي للأبد.\nأبغى أحس براحة نفسية مافي مثلها… قلبي يهدأ وأنا أنتظر هذا اليوم.",
-        image: "1798401029786.jpg",
-        fallback: "radial-gradient(circle at 50% 40%, #6b0f1a 0%, #1c0407 70%, #050102 100%)",
-        tint: "radial-gradient(circle at center, rgba(180, 20, 35, 0.12), rgba(0, 0, 0, 0.85))",
-        freq: 65
-      },
-      {
-        title: "المرحلة 2: ممر الخروج اللانهائي",
-        text: "الأبواب كثيرة واللافتات تتكرر: EXIT.\nالناس حولي أحياناً ينتقدون ويحبطون… وهذا يضايقني ويجعلني دفاعية.\nلكني أدركت شيئاً واحداً: إذا بدأت بالشيء، راح أسويه.",
-        image: "ce77fce4f7e6dbcde289ab94cfc4160a.jpg",
-        fallback: "linear-gradient(180deg, #1b0306 0%, #5c0a14 50%, #120204 100%)",
-        tint: "radial-gradient(circle at center, rgba(220, 30, 40, 0.18), rgba(5, 0, 2, 0.88))",
-        freq: 78
-      },
-      {
-        title: "المرحلة 3: الدرج الثقيل",
-        text: "خطوات ثقيلة… وآثار أيام متعبة على الجدران.\nأحياناً أتشوش من المشاكل حولي وأفقد تركيزي.\nلكنني قررت أحل أموري بشويش، اللي أقدر عليه، بدون توقعات قاسية على نفسي.",
-        image: "1ab502cc202d551646290ea1f0212730.jpg",
-        fallback: "linear-gradient(160deg, #0d3b2e 0%, #4d0e16 55%, #120406 100%)",
-        tint: "radial-gradient(circle at 50% 20%, rgba(20, 180, 110, 0.18), rgba(0, 0, 0, 0.85))",
-        freq: 85
-      },
-      {
-        title: "المرحلة 4: عين الباب والمراقبة",
-        text: "الليلة أول ليلة لي… قرأت أن الأفضل أكتب وأعبر في وقت الهدوء قبل النوم.\nأشعر أني أحتاج أغير بيئتي أو محيطي حتى تتغير الأمور.\nوأخذت نفساً عميقاً… أراقب الخوف من وراء الباب حتى يهدأ.",
-        image: "0a87aa5b11623179566d24f0140b3797.jpg",
-        fallback: "radial-gradient(circle at center, #1e5938 0%, #091c12 60%, #020503 100%)",
-        tint: "radial-gradient(circle at center, rgba(40, 200, 120, 0.14), rgba(0, 0, 0, 0.92))",
-        freq: 92
-      },
-      {
-        title: "المرحلة 5: الممر الأحمر والاختيار",
-        text: "أرضية شطرنج وستائر حمراء داكنة.\nاشتقت له… لكن يارب يوم من الأيام حياتي ما تدور حول أحد.\nأقسم يومي لجلسات هادئة (بومودورو) حتى أنجز بدون ضغط.",
-        image: "34b4cdee11411bbf3b8d14e8cdb6c015.jpg",
-        fallback: "linear-gradient(180deg, #3a0b10 0%, #1a0709 60%, #080404 100%)",
-        tint: "radial-gradient(circle at center, rgba(160, 40, 30, 0.15), rgba(0, 0, 0, 0.82))",
-        freq: 105
-      },
-      {
-        title: "المرحلة 6: غرفة الثقل… ثم السكينة",
-        text: "جربت أطحن القهوة وأخلطها بنفسي… تجربة حلوة بدون ما أحد ينتقد.\nالحمد لله العطش راح، وكل شيء صار أهدأ.\nوبكره؟ أبغى أجرب بودرة سحلب أو شوكولاتة ساخنة دافئة.",
-        image: "ee970858708ad46c87e94785cdb5d835.jpg",
-        fallback: "radial-gradient(circle at 50% 60%, #4d3525 0%, #1c130d 65%, #080504 100%)",
-        tint: "radial-gradient(circle at center, rgba(255, 195, 130, 0.15), rgba(10, 6, 4, 0.72))",
-        freq: 115
-      },
-      {
-        title: "المرحلة 7",
-        text: "تتنفس ببطء… الخطوة القادمة أقرب إلى الهدوء.",
-        image: "5ac3418c580be54a0ca1dce40f21e970.jpg",
-        fallback: "radial-gradient(circle at 50% 50%, #3a2620 0%, #140d0b 70%, #060403 100%)",
-        tint: "radial-gradient(circle at center, rgba(220, 170, 130, 0.12), rgba(0, 0, 0, 0.78))",
-        freq: 120
-      },
-      {
-        title: "المرحلة 8",
-        text: "الأفكار تهدأ شيئاً فشيئاً، والمكان يصبح أوسع.",
-        image: "8d92295d1380f983a813580ccf7cd597.jpg",
-        fallback: "radial-gradient(circle at 50% 50%, #2d2520 0%, #120f0d 70%, #060504 100%)",
-        tint: "radial-gradient(circle at center, rgba(200, 180, 150, 0.12), rgba(0, 0, 0, 0.75))",
-        freq: 125
-      },
-      {
-        title: "المرحلة 9",
-        text: "كل تجربة صعبة مرّت… وما زلت هنا أقوى وأهدأ.",
-        image: "c7287202277a29e05010266811d268cb.jpg",
-        fallback: "radial-gradient(circle at 50% 50%, #3d2e24 0%, #17120e 70%, #070504 100%)",
-        tint: "radial-gradient(circle at center, rgba(240, 195, 140, 0.14), rgba(8, 6, 4, 0.72))",
-        freq: 128
-      },
-      {
-        title: "المرحلة 10: نهاية الرحلة",
-        text: "الآن، السكينة أقرب من أي وقت مضى.",
-        image: "6569837013f87949a47e9f703295d7c6.jpg",
-        fallback: "radial-gradient(circle at 50% 60%, #4d3525 0%, #1c130d 65%, #080504 100%)",
-        tint: "radial-gradient(circle at center, rgba(255, 200, 140, 0.16), rgba(10, 6, 4, 0.68))",
-        freq: 132
-      }
+      { title: "المرحلة 1: عتبة الصمت", text: "اليوم مرة متضايقة… كل شيء صعب علي.\nأشعر بظلم وقلق يملأ المكان، وأبغى كل شيء مزعج يختفي للأبد.\nأبغى أحس براحة نفسية مافي مثلها… قلبي يهدأ وأنا أنتظر هذا اليوم.", image: "1798401029786.jpg", fallback: "radial-gradient(circle at 50% 40%, #6b0f1a 0%, #1c0407 70%, #050102 100%)", tint: "radial-gradient(circle at center, rgba(180, 20, 35, 0.12), rgba(0, 0, 0, 0.85))", freq: 65 },
+      { title: "المرحلة 2: ممر الخروج اللانهائي", text: "الأبواب كثيرة واللافتات تتكرر: EXIT.\nالناس حولي أحياناً ينتقدون ويحبطون… وهذا يضايقني ويجعلني دفاعية.\nلكني أدركت شيئاً واحداً: إذا بدأت بالشيء، راح أسويه.", image: "ce77fce4f7e6dbcde289ab94cfc4160a.jpg", fallback: "linear-gradient(180deg, #1b0306 0%, #5c0a14 50%, #120204 100%)", tint: "radial-gradient(circle at center, rgba(220, 30, 40, 0.18), rgba(5, 0, 2, 0.88))", freq: 78 },
+      { title: "المرحلة 3: الدرج الثقيل", text: "خطوات ثقيلة… وآثار أيام متعبة على الجدران.\nأحياناً أتشوش من المشاكل حولي وأفقد تركيزي.\nلكنني قررت أحل أموري بشويش، اللي أقدر عليه، بدون توقعات قاسية على نفسي.", image: "1ab502cc202d551646290ea1f0212730.jpg", fallback: "linear-gradient(160deg, #0d3b2e 0%, #4d0e16 55%, #120406 100%)", tint: "radial-gradient(circle at 50% 20%, rgba(20, 180, 110, 0.18), rgba(0, 0, 0, 0.85))", freq: 85 },
+      { title: "المرحلة 4: عين الباب والمراقبة", text: "الليلة أول ليلة لي… قرأت أن الأفضل أكتب وأعبر في وقت الهدوء قبل النوم.\nأشعر أني أحتاج أغير بيئتي أو محيطي حتى تتغير الأمور.\nوأخذت نفساً عميقاً… أراقب الخوف من وراء الباب حتى يهدأ.", image: "0a87aa5b11623179566d24f0140b3797.jpg", fallback: "radial-gradient(circle at center, #1e5938 0%, #091c12 60%, #020503 100%)", tint: "radial-gradient(circle at center, rgba(40, 200, 120, 0.14), rgba(0, 0, 0, 0.92))", freq: 92 },
+      { title: "المرحلة 5: الممر الأحمر والاختيار", text: "أرضية شطرنج وستائر حمراء داكنة.\nاشتقت له… لكن يارب يوم من الأيام حياتي ما تدور حول أحد.\nأقسم يومي لجلسات هادئة (بومودورو) حتى أنجز بدون ضغط.", image: "34b4cdee11411bbf3b8d14e8cdb6c015.jpg", fallback: "linear-gradient(180deg, #3a0b10 0%, #1a0709 60%, #080404 100%)", tint: "radial-gradient(circle at center, rgba(160, 40, 30, 0.15), rgba(0, 0, 0, 0.82))", freq: 105 },
+      { title: "المرحلة 6: غرفة الثقل… ثم السكينة", text: "جربت أطحن القهوة وأخلطها بنفسي… تجربة حلوة بدون ما أحد ينتقد.\nالحمد لله العطش راح، وكل شيء صار أهدأ.\nوبكره؟ أبغى أجرب بودرة سحلب أو شوكولاتة ساخنة دافئة.", image: "ee970858708ad46c87e94785cdb5d835.jpg", fallback: "radial-gradient(circle at 50% 60%, #4d3525 0%, #1c130d 65%, #080504 100%)", tint: "radial-gradient(circle at center, rgba(255, 195, 130, 0.15), rgba(10, 6, 4, 0.72))", freq: 115 },
+      { title: "المرحلة 7", text: "تتنفس ببطء… الخطوة القادمة أقرب إلى الهدوء.", image: "5ac3418c580be54a0ca1dce40f21e970.jpg", fallback: "radial-gradient(circle at 50% 50%, #3a2620 0%, #140d0b 70%, #060403 100%)", tint: "radial-gradient(circle at center, rgba(220, 170, 130, 0.12), rgba(0, 0, 0, 0.78))", freq: 120 },
+      { title: "المرحلة 8", text: "الأفكار تهدأ شيئاً فشيئاً، والمكان يصبح أوسع.", image: "8d92295d1380f983a813580ccf7cd597.jpg", fallback: "radial-gradient(circle at 50% 50%, #2d2520 0%, #120f0d 70%, #060504 100%)", tint: "radial-gradient(circle at center, rgba(200, 180, 150, 0.12), rgba(0, 0, 0, 0.75))", freq: 125 },
+      { title: "المرحلة 9", text: "كل تجربة صعبة مرّت… وما زلت هنا أقوى وأهدأ.", image: "c7287202277a29e05010266811d268cb.jpg", fallback: "radial-gradient(circle at 50% 50%, #3d2e24 0%, #17120e 70%, #070504 100%)", tint: "radial-gradient(circle at center, rgba(240, 195, 140, 0.14), rgba(8, 6, 4, 0.72))", freq: 128 },
+      { title: "المرحلة 10: نهاية الرحلة", text: "الآن، السكينة أقرب من أي وقت مضى.", image: "6569837013f87949a47e9f703295d7c6.jpg", fallback: "radial-gradient(circle at 50% 60%, #4d3525 0%, #1c130d 65%, #080504 100%)", tint: "radial-gradient(circle at center, rgba(255, 200, 140, 0.16), rgba(10, 6, 4, 0.68))", freq: 132 }
     ];
 
-    let currentStage = 0;
-    let audioCtx = null;
-    let droneOsc = null;
-    let gainNode = null;
-    let soundEnabled = true;
-    let typeTimer = null;
+    let currentStage = 0, audioCtx = null, droneOsc = null, gainNode = null, soundEnabled = true, typeTimer = null;
+    let camX = 0, camY = 0, camZoom = 1.06, touchStartX = 0, rafId = null;
 
-    // إحداثيات الحركة والكاميرا
-    let camX = 0;
-    let camY = 0;
-    let camZoom = 1.08;
-    let touchStartX = 0;
-
-    const sceneBg = document.getElementById("scene-bg");
-    const flashlight = document.getElementById("flashlight");
-    const lightingOverlay = document.getElementById("lighting-overlay");
-    const stageLabel = document.getElementById("stage-label");
-    const progressFill = document.getElementById("progress-fill");
-    const storyTitle = document.getElementById("story-title");
-    const storyText = document.getElementById("story-text");
-    const prevBtn = document.getElementById("prev-btn");
-    const nextBtn = document.getElementById("next-btn");
-    const startScreen = document.getElementById("start-screen");
-    const endScreen = document.getElementById("end-screen");
-    const soundToggle = document.getElementById("sound-toggle");
+    const sceneBg = document.getElementById("scene-bg"), lightingOverlay = document.getElementById("lighting-overlay"), stageLabel = document.getElementById("stage-label"), progressFill = document.getElementById("progress-fill"), storyTitle = document.getElementById("story-title"), storyText = document.getElementById("story-text"), prevBtn = document.getElementById("prev-btn"), nextBtn = document.getElementById("next-btn"), startScreen = document.getElementById("start-screen"), endScreen = document.getElementById("end-screen"), soundToggle = document.getElementById("sound-toggle");
 
     function initAudio() {
       if (audioCtx) return;
@@ -513,7 +123,7 @@
 
     function updateAudioFreq(freq) {
       if (!audioCtx || !droneOsc) return;
-      droneOsc.frequency.exponentialRampToValueAtTime(freq, audioCtx.currentTime + 1.5);
+      droneOsc.frequency.exponentialRampToValueAtTime(freq, audioCtx.currentTime + 1.2);
     }
 
     function typeWriter(text) {
@@ -521,24 +131,21 @@
       storyText.textContent = "";
       let i = 0;
       typeTimer = setInterval(() => {
-        if (i < text.length) {
-          storyText.textContent += text.charAt(i);
-          i++;
-        } else {
-          clearInterval(typeTimer);
-        }
-      }, 28);
+        if (i < text.length) storyText.textContent += text.charAt(i++);
+        else clearInterval(typeTimer);
+      }, 24);
     }
 
-    function applyCamera() {
-      camX = Math.max(-55, Math.min(55, camX));
-      camY = Math.max(-38, Math.min(38, camY));
-      camZoom = Math.max(1.02, Math.min(1.28, camZoom));
-      sceneBg.style.transform = `scale(${camZoom}) translate(${camX}px, ${camY}px)`;
+    function renderCamera() {
+      camX = Math.max(-65, Math.min(65, camX));
+      camY = Math.max(-45, Math.min(45, camY));
+      camZoom = Math.max(1.02, Math.min(1.26, camZoom));
+      sceneBg.style.transform = `translate3d(${camX}px, ${camY}px, 0) scale(${camZoom})`;
+      rafId = null;
     }
 
-    function updateFlashlight(xPx, yPx) {
-      flashlight.style.background = `radial-gradient(circle 220px at ${xPx}px ${yPx}px, transparent 0%, rgba(0, 0, 0, 0.58) 100%)`;
+    function scheduleCamera() {
+      if (!rafId) rafId = requestAnimationFrame(renderCamera);
     }
 
     function renderStage(index) {
@@ -547,86 +154,58 @@
       progressFill.style.width = `${((index + 1) / stages.length) * 100}%`;
       storyTitle.textContent = stage.title;
       lightingOverlay.style.background = stage.tint;
-
-      if (stage.image) {
-        sceneBg.style.backgroundImage = `url('${stage.image}')`;
-      } else {
-        sceneBg.style.backgroundImage = stage.fallback;
-      }
-
-      camX = 0;
-      camY = 0;
-      camZoom = 1.08;
-      applyCamera();
-
+      sceneBg.style.backgroundImage = stage.image ? `url('${stage.image}')` : stage.fallback;
+      camX = 0; camY = 0; camZoom = 1.06;
+      scheduleCamera();
       updateAudioFreq(stage.freq);
       typeWriter(stage.text);
-
       prevBtn.disabled = index === 0;
       nextBtn.textContent = index === stages.length - 1 ? "إنهاء" : "التالي";
     }
 
-    function handleParallax(xRatio, yRatio) {
-      camX = (xRatio - 0.5) * -60;
-      camY = (yRatio - 0.5) * -40;
-      applyCamera();
-    }
-
-    // حركة الماوس
     document.addEventListener("mousemove", (e) => {
-      handleParallax(e.clientX / window.innerWidth, e.clientY / window.innerHeight);
-      updateFlashlight(e.clientX, e.clientY);
-    });
+      camX = (e.clientX / window.innerWidth - 0.5) * -50;
+      camY = (e.clientY / window.innerHeight - 0.5) * -35;
+      scheduleCamera();
+    }, { passive: true });
 
-    // حركة اللمس على الآيباد + كشاف
     document.addEventListener("touchstart", (e) => {
-      if (e.touches.length > 0) {
-        touchStartX = e.touches[0].clientX;
-        updateFlashlight(e.touches[0].clientX, e.touches[0].clientY);
-      }
+      if (e.touches.length) touchStartX = e.touches[0].clientX;
     }, { passive: true });
 
     document.addEventListener("touchmove", (e) => {
-      if (e.touches.length > 0) {
+      if (e.touches.length) {
         const t = e.touches[0];
-        handleParallax(t.clientX / window.innerWidth, t.clientY / window.innerHeight);
-        updateFlashlight(t.clientX, t.clientY);
+        camX = (t.clientX / window.innerWidth - 0.5) * -50;
+        camY = (t.clientY / window.innerHeight - 0.5) * -35;
+        scheduleCamera();
       }
     }, { passive: true });
 
-    // السحب يمين/يسار للتنقل بين المراحل
     document.addEventListener("touchend", (e) => {
       if (startScreen.classList.contains("hidden") && !endScreen.classList.contains("active")) {
         const diff = e.changedTouches[0].clientX - touchStartX;
-        if (Math.abs(diff) > 90) {
-          if (diff < 0 && currentStage < stages.length - 1) {
-            currentStage++;
-            renderStage(currentStage);
-          } else if (diff > 0 && currentStage > 0) {
-            currentStage--;
-            renderStage(currentStage);
-          }
+        if (Math.abs(diff) > 100) {
+          if (diff < 0 && currentStage < stages.length - 1) renderStage(++currentStage);
+          else if (diff > 0 && currentStage > 0) renderStage(--currentStage);
         }
       }
     }, { passive: true });
 
-    // أزرار التحكم بالحركة (D-Pad) للآيباد
-    function moveStep(dx, dy, dz) {
-      camX += dx;
-      camY += dy;
-      camZoom += dz;
-      applyCamera();
-    }
+    document.getElementById("pad-up").onclick = () => { camZoom += 0.05; scheduleCamera(); };
+    document.getElementById("pad-down").onclick = () => { camZoom -= 0.05; scheduleCamera(); };
+    document.getElementById("pad-left").onclick = () => { camX += 24; scheduleCamera(); };
+    document.getElementById("pad-right").onclick = () => { camX -= 24; scheduleCamera(); };
 
-    document.getElementById("pad-up").addEventListener("click", () => moveStep(0, 12, 0.04));
-    document.getElementById("pad-down").addEventListener("click", () => moveStep(0, -12, -0.04));
-    document.getElementById("pad-left").addEventListener("click", () => moveStep(20, 0, 0));
-    document.getElementById("pad-right").addEventListener("click", () => moveStep(-20, 0, 0));
-
-    document.getElementById("start-btn").addEventListener("click", () => {
-      initAudio();
-      startScreen.classList.add("hidden");
-      renderStage(currentStage);
-    });
-
-    prevBtn.addEv
+    document.getElementById("start-btn").onclick = () => { initAudio(); startScreen.classList.add("hidden"); renderStage(currentStage); };
+    prevBtn.onclick = () => { if (currentStage > 0) renderStage(--currentStage); };
+    nextBtn.onclick = () => { if (currentStage < stages.length - 1) renderStage(++currentStage); else endScreen.classList.add("active"); };
+    document.getElementById("restart-btn").onclick = () => { currentStage = 0; endScreen.classList.remove("active"); renderStage(0); };
+    soundToggle.onclick = () => {
+      soundEnabled = !soundEnabled;
+      soundToggle.textContent = soundEnabled ? "🔊 الصوت: شغال" : "🔇 الصوت: مكتوم";
+      if (gainNode && audioCtx) gainNode.gain.setTargetAtTime(soundEnabled ? 0.045 : 0, audioCtx.currentTime, 0.2);
+    };
+  </script>
+</body>
+</html>
